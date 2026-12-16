@@ -3,8 +3,11 @@ function tasksManager() {
         viewMode: 'kanban',
         searchQuery: '',
         priorityFilter: '',
+        projectFilter: new URLSearchParams(window.location.search).get('project_id') || '',
+        projectsList: [],
         tasks: [],
         newTask: {
+            project_id: '',
             title: '',
             description: '',
             priority: 'Medium',
@@ -14,6 +17,23 @@ function tasksManager() {
 
         init() {
             this.fetchTasks();
+            this.fetchProjects();
+        },
+
+        async fetchProjects() {
+            try {
+                const res = await fetch('http://localhost:8000/api/projects');
+                if (res.ok) {
+                    this.projectsList = await res.json();
+                    if (!this.newTask.project_id && this.projectFilter) {
+                        this.newTask.project_id = String(this.projectFilter);
+                    } else if (!this.newTask.project_id && this.projectsList.length > 0) {
+                        this.newTask.project_id = String(this.projectsList[0].id);
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to fetch projects:", err);
+            }
         },
 
         async fetchTasks() {
@@ -33,7 +53,8 @@ function tasksManager() {
                     t.title.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
                     (t.description && t.description.toLowerCase().includes(this.searchQuery.toLowerCase()));
                 const matchPriority = !this.priorityFilter || t.priority === this.priorityFilter;
-                return matchSearch && matchPriority;
+                const matchProject = !this.projectFilter || String(t.project_id) === String(this.projectFilter);
+                return matchSearch && matchPriority && matchProject;
             });
         },
 
