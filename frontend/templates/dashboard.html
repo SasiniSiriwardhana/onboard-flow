@@ -1,155 +1,224 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard - Customer Onboarding System{% endblock %}
-
-{% block head %}
-<script>
-    // Enforce authentication guard before page displays
-    requireAuth();
-</script>
-{% endblock %}
+{% block title %}Dashboard — OnboardFlow{% endblock %}
+{% block header_title %}{% if is_admin %}Admin Overview{% else %}Client Onboarding Portal{% endif %}{% endblock %}
 
 {% block content %}
-<div class="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
-    
-    <!-- Welcome Header & User Profile Bar -->
-    <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-indigo-950/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
-        <div class="relative z-10 space-y-2">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-indigo-200 text-xs font-semibold tracking-wide uppercase border border-white/10">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                Active Authentication Session
-            </div>
-            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
-                Welcome back, <span class="text-indigo-300" x-text="currentUser?.name || 'Customer Lead'">Lead</span> 👋
+<div class="w-full space-y-6"
+    x-data="dashboardApp({ isAdmin: {{ 'true' if is_admin else 'false' }}, clientId: {{ current_user.client_id if current_user and current_user.client_id else 'null' }} })"
+    x-init="loadData()">
+
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900 tracking-tight">
+                {% if is_admin %}
+                All Client Projects &amp; Progress
+                {% else %}
+                Your Onboarding Progress
+                {% endif %}
             </h1>
-            <p class="text-sm text-indigo-200/90 max-w-xl">
-                Enterprise Onboarding Portal: Monitor customer implementation timelines, track milestones, and manage SaaS rollouts.
+            <p class="text-sm text-slate-500 mt-1">
+                {% if is_admin %}
+                Monitor implementation progress across every client and project.
+                {% else %}
+                Real-time view of your implementation milestones and deliverables (View Only).
+                {% endif %}
             </p>
         </div>
 
-        <div class="relative z-10 flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full md:w-auto">
-            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-indigo-500/30 flex items-center justify-center font-bold text-lg text-white border border-white/20" x-text="userInitials">
-                    U
-                </div>
-                <div>
-                    <div class="text-xs text-indigo-200">Signed in as</div>
-                    <div class="text-sm font-bold text-white truncate max-w-[180px]" x-text="currentUser?.email || 'user@company.com'"></div>
-                </div>
-            </div>
-            <button @click="logout()" class="btn btn-sm btn-error bg-rose-500 hover:bg-rose-600 text-white border-none shadow-md">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                Sign Out
+        <div class="flex items-center gap-2.5">
+            {% if is_admin %}
+            <a href="{{ url_for('onboarding_page') }}"
+                class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition-colors">
+                + New Client
+            </a>
+            {% else %}
+            <button type="button" @click="showNewProjectModal = true"
+                class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium rounded-lg transition-colors">
+                + New Project
             </button>
-        </div>
-
-        <!-- Decorative background glow -->
-        <div class="absolute -right-16 -bottom-16 w-80 h-80 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
-    </div>
-
-    <!-- Stats KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Active Deployments</p>
-                <h3 class="text-2xl font-bold text-slate-900 mt-1">4 Projects</h3>
-                <p class="text-xs text-emerald-600 font-medium mt-1">● 100% on-schedule</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-            </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Average Completion</p>
-                <h3 class="text-2xl font-bold text-slate-900 mt-1">56.3%</h3>
-                <p class="text-xs text-indigo-600 font-medium mt-1">▲ +12% this sprint</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-            </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Backend Service</p>
-                <h3 class="text-2xl font-bold text-slate-900 mt-1">FastAPI :8000</h3>
-                <p class="text-xs text-emerald-600 font-medium mt-1">● OpenAPI & JWT Ready</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-            </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
-            <div>
-                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Database Link</p>
-                <h3 class="text-2xl font-bold text-slate-900 mt-1">Oracle XE</h3>
-                <p class="text-xs text-slate-500 font-medium mt-1">Port 1521 / xe</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
-                </svg>
-            </div>
+            <a href="{{ url_for('tasks_page') }}"
+                class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium rounded-lg transition-colors">
+                + Add Requirement / Task
+            </a>
+            {% endif %}
         </div>
     </div>
 
-    <!-- Active Onboarding Implementations Pipeline -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-                <h3 class="text-base font-bold text-slate-900">Current Customer Onboardings</h3>
-                <p class="text-xs text-slate-500 mt-0.5">High-priority customer milestones and integration progress</p>
-            </div>
-            <div class="flex items-center gap-3">
-                <a href="{{ url_for('onboarding_list') }}" class="btn btn-ghost btn-sm text-slate-600 hover:text-indigo-600 gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-                    <span>All Clients</span>
-                </a>
-                <a href="{{ url_for('onboarding_page') }}" class="btn btn-primary btn-sm bg-indigo-600 hover:bg-indigo-700 text-white border-none shadow-sm gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    <span>+ New Client Onboarding</span>
-                </a>
-                <span class="badge badge-primary badge-outline text-xs">Live Sync</span>
-                <span class="badge badge-accent badge-outline text-xs font-semibold">Phase 5 Frontend</span>
-            </div>
+    {% if is_admin %}
+    <!-- Admin KPI Strip -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Projects</p>
+            <p class="text-2xl font-semibold text-slate-900 mt-2" x-text="projects.length">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">In Progress</p>
+            <p class="text-2xl font-semibold text-indigo-600 mt-2"
+                x-text="projects.filter(p => p.status === 'In Progress').length">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Completed</p>
+            <p class="text-2xl font-semibold text-emerald-600 mt-2"
+                x-text="projects.filter(p => p.status === 'Completed' || p.progress === 100).length">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Avg. Completion</p>
+            <p class="text-2xl font-semibold text-slate-900 mt-2" x-text="avgProgress + '%'">0%</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Projects Progress Table (Admin: All Projects | Client: Only Their Project) -->
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-slate-900">
+                {% if is_admin %}Project-by-Project Progress{% else %}Project Status{% endif %}
+            </h2>
+            <span class="text-xs text-slate-500" x-text="visibleProjects.length + ' project(s)'"></span>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="table w-full">
+            <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="text-xs uppercase tracking-wider text-slate-400 bg-slate-50/50">
-                        <th>Customer / Project</th>
-                        <th>Tier</th>
-                        <th>Status / Milestone</th>
-                        <th>Progress</th>
-                        <th>Target Go-Live</th>
-                        <th class="text-right">Actions</th>
+                    <tr
+                        class="border-b border-slate-200 bg-slate-50/60 text-xs font-medium text-slate-500 uppercase tracking-wider">
+                        <th class="py-3 px-6">Project</th>
+                        <th class="py-3 px-6">Client</th>
+                        <th class="py-3 px-6">Status</th>
+                        <th class="py-3 px-6 w-64">Progress</th>
+                        <th class="py-3 px-6">Target Go-Live</th>
+                        <th class="py-3 px-6 text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody 
-                    id="recent-clients-tbody"
-                    hx-get="/onboarding/list"
-                    hx-trigger="load"
-                    hx-swap="innerHTML"
-                    class="text-sm divide-y divide-slate-100"
-                >
-                    {% include "onboarding/list_partial.html" %}
+                <tbody class="divide-y divide-slate-100 text-sm">
+                    <template x-for="proj in visibleProjects" :key="proj.id">
+                        <tr class="hover:bg-slate-50/70 transition-colors">
+                            <td class="py-4 px-6">
+                                <p class="font-medium text-slate-900" x-text="proj.title || proj.name"></p>
+                                <p class="text-xs text-slate-500 mt-0.5 line-clamp-1" x-text="proj.description || ''">
+                                </p>
+                            </td>
+                            <td class="py-4 px-6 text-slate-700 font-medium"
+                                x-text="proj.customer_name || ('Client #' + proj.client_id)"></td>
+                            <td class="py-4 px-6">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                    :class="proj.status === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'"
+                                    x-text="proj.status">
+                                </span>
+                            </td>
+                            <td class="py-4 px-6">
+                                <div class="flex items-center gap-3">
+                                    <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full bg-indigo-600 rounded-full transition-all duration-300"
+                                            :style="'width: ' + (proj.progress || 0) + '%'"></div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-slate-700 w-9 text-right"
+                                        x-text="(proj.progress || 0) + '%'"></span>
+                                </div>
+                            </td>
+                            <td class="py-4 px-6 text-slate-600 text-xs" x-text="proj.target_go_live || 'TBD'"></td>
+                            <td class="py-4 px-6 text-right">
+                                <a href="{{ url_for('tasks_page') }}"
+                                    class="text-xs font-medium text-indigo-600 hover:text-indigo-800">
+                                    {% if is_admin %}Manage Tasks &rarr;{% else %}View Tasks &rarr;{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                    </template>
+                    <tr x-show="visibleProjects.length === 0">
+                        <td colspan="6" class="py-10 text-center text-sm text-slate-500">
+                            No projects found for your account.
+                        </td>
+                    </tr>
                 </tbody>
             </table>
         </div>
     </div>
+    <!-- Client New Project Modal -->
+    {% if not is_admin %}
+    <div x-show="showNewProjectModal" x-cloak
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div class="bg-white rounded-xl border border-slate-200 w-full max-w-md p-6 shadow-lg"
+            @click.away="showNewProjectModal = false">
+            <h3 class="text-lg font-semibold text-slate-900">Create New Project</h3>
+            <p class="text-xs text-slate-500 mt-1">Start a new onboarding project for your organization.</p>
+            <form @submit.prevent="createClientProject()" class="mt-4 space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Project Title</label>
+                    <input type="text" x-model="newProject.title" required placeholder="e.g. Core API Integration"
+                        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600" />
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Description</label>
+                    <textarea x-model="newProject.description" rows="3" placeholder="Project scope and goals..."
+                        class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-indigo-600"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="showNewProjectModal = false"
+                        class="px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+                    <button type="submit"
+                        class="px-4 py-2 text-xs font-medium bg-slate-900 hover:bg-slate-800 text-white rounded-lg">Create
+                        Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
 </div>
+
+<script>
+    function dashboardApp(config) {
+        return {
+            isAdmin: config.isAdmin,
+            clientId: config.clientId,
+            projects: [],
+            showNewProjectModal: false,
+            newProject: { title: '', description: '' },
+            get visibleProjects() {
+                if (this.isAdmin) return this.projects;
+                if (!this.clientId) return [];
+                return this.projects.filter(p => Number(p.id) === Number(this.clientId) || Number(p.client_id) === Number(this.clientId));
+            },
+            get avgProgress() {
+                if (this.projects.length === 0) return 0;
+                const sum = this.projects.reduce((acc, p) => acc + (Number(p.progress) || 0), 0);
+                return Math.round(sum / this.projects.length);
+            },
+            async loadData() {
+                try {
+                    const res = await fetch('{{ backend_url }}/api/projects');
+                    if (res.ok) {
+                        this.projects = await res.json();
+                    }
+                } catch (e) {
+                    console.error('Failed to load projects:', e);
+                }
+            },
+            async createClientProject() {
+                try {
+                    const res = await fetch('{{ backend_url }}/api/projects', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            title: this.newProject.title,
+                            customer_name: '{{ current_user.name if current_user else "Client" }}',
+                            tier: 'Standard',
+                            description: this.newProject.description,
+                            client_id: this.clientId
+                        })
+                    });
+                    if (res.ok) {
+                        this.showNewProjectModal = false;
+                        this.newProject = { title: '', description: '' };
+                        await this.loadData();
+                    }
+                } catch (e) {
+                    console.error('Failed to create project:', e);
+                }
+            }
+        }
+    }
+</script>
 {% endblock %}
