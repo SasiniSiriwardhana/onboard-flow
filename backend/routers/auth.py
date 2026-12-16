@@ -59,11 +59,26 @@ def register_user(payload: UserCreate, db: Session = Depends(get_db)):
     # Hash the password
     hashed_pwd = get_password_hash(payload.password)
 
+    # Create a Client record for the newly registered client user
+    from backend.models.client import Client
+    client_record = db.query(Client).filter(Client.email == payload.email.lower().strip()).first()
+    if not client_record:
+        client_record = Client(
+            company_name=payload.name.strip(),
+            contact_person=payload.name.strip(),
+            email=payload.email.lower().strip(),
+            status="Active",
+        )
+        db.add(client_record)
+        db.flush()
+
     # Instantiate User model
     new_user = User(
         name=payload.name.strip(),
         email=payload.email.lower().strip(),
         hashed_password=hashed_pwd,
+        role="client",
+        client_id=client_record.id,
         is_active=True,
     )
 

@@ -28,6 +28,8 @@ class UserLogin(BaseModel):
 class UserResponse(UserBase):
     """Public user schema returned in API responses (excludes sensitive hash)."""
     id: int
+    role: str = "client"
+    client_id: Optional[int] = None
     is_active: bool
     created_at: datetime
 
