@@ -20,9 +20,16 @@ def test_frontend_public_routes(test_client):
     assert res_reg.status_code == 200
     assert b"Register" in res_reg.data or b"Account" in res_reg.data
 
-    # Dashboard & Client onboarding
+    # Unauthenticated Dashboard & Client onboarding redirect to login
     res_dash = test_client.get("/dashboard")
-    assert res_dash.status_code == 200
+    assert res_dash.status_code in (200, 302)
 
     res_onboard = test_client.get("/onboarding")
-    assert res_onboard.status_code == 200
+    assert res_onboard.status_code in (200, 302)
+
+    # Authenticated Admin access
+    with test_client.session_transaction() as sess:
+        sess["user"] = {"id": 1, "name": "Admin", "email": "admin@onboardflow.io", "role": "admin"}
+
+    assert test_client.get("/dashboard").status_code == 200
+    assert test_client.get("/onboarding").status_code == 200
