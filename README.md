@@ -44,97 +44,54 @@ OnboardFlow is an enterprise-grade Customer Onboarding & SaaS Implementation Man
                                     |     (Port 1521 - Relational Engine)     |
                                     +-----------------------------------------+
 ```
+---
+## Key Features
+- **Separate Admin & Client Portals**: Role-based authentication (`/admin/login` and `/login`) with scoped data access.
+- **Admin Overview**: Track project-by-project progress across all clients, manage onboarding workflows, and update task statuses.
+- **Client Portal (View-Only)**: Clients can view their own project progress, create new projects, and submit new requirements/tasks without editing existing milestones.
+- **Task Management**: Kanban & Table views with priority and project filtering.
+- **Documents & Reports**: File management and onboarding progress analytics.
+---
+## Screenshots
+### 1. Login (Admin & Client Portals)
+<img width="1917" height="912" alt="Screenshot 2026-12-16 224737" src="https://github.com/user-attachments/assets/9d0e0e29-6abb-4c97-993d-1224cac65ae4" />
+
+### 2. Dashboard
+<img width="1917" height="925" alt="Screenshot 2026-12-16 224811" src="https://github.com/user-attachments/assets/21d0efd2-3cf9-44c4-8fbe-2d23cbfabc6b" />
+
+### 3. Client Registration
+<img width="1917" height="918" alt="Screenshot 2026-12-16 224909" src="https://github.com/user-attachments/assets/c1f68f6a-c24e-4b0c-bc5e-9aea6463d0ba" />
+
+### 4. Task Management
+<img width="1905" height="921" alt="Screenshot 2026-12-16 225009" src="https://github.com/user-attachments/assets/2d70f563-5cf5-4a1d-903e-25ca7c92c031" />
+
+### 5. Documents
+<img width="1917" height="916" alt="Screenshot 2026-12-16 225050" src="https://github.com/user-attachments/assets/021f3b94-2437-4bac-a4dc-d74887ebf1fd" />
+
+### 6. Reports
+<img width="1917" height="917" alt="Screenshot 2026-12-16 225111" src="https://github.com/user-attachments/assets/7d35f2ad-a954-4e80-a928-8382b2d720f5" />
+
+### 7. Backend API Documentation (Swagger UI)
+<img width="1912" height="915" alt="Screenshot 2026-12-16 225721" src="https://github.com/user-attachments/assets/84f320b6-fbe0-4c67-8592-dba9ca960907" />
 
 ---
-
-## 🌟 Modules & Features Summary
-
-| Phase | Module | Key Features & Endpoints |
-|---|---|---|
-| **Phase 1-5** | Core Setup & Client Registration | Project scaffold, JWT Auth, Client Onboarding Form (`/api/clients`) |
-| **Phase 6** | Task & Milestone Management | Kanban Board, Task CRUD (`/api/tasks`), Live Drag/Status Filters |
-| **Phase 7** | Executive Admin Dashboard | Global KPI Stats (`/api/admin/stats`), Chart.js Velocity, Client Directory |
-| **Phase 8** | Cloud Documents & Reports | Drag & Drop Cloud Storage (`/api/documents`), SLA Analytics, Email Notifications |
-| **Phase 9** | Testing & Deployment CI/CD | Pytest Test Suites, GitHub Actions CI/CD, Render/Vercel/Docker Support |
-
----
-
-## 💻 Local Setup & Quickstart
-
-### 1. Prerequisites
-- Python 3.11+
-- Git
-- Oracle Database XE (or thin mode in-memory fallback enabled)
-
-### 2. Installation
+## Quick Start
 ```bash
-# Clone the repository
-git clone https://github.com/SasiniSiriwardhana/onboard-flow.git
-cd onboard-flow
-
-# Create and activate Python virtual environment
-python -m venv venv
-# On Windows:
+# Activate virtual environment
 .\venv\Scripts\activate
-# On macOS/Linux:
-source venv/bin/activate
+# Run both Backend (port 8000) and Frontend (port 5000)
+python run.py --all
 
-# Install all dependencies
-pip install -r requirements.txt
-```
+  
 
-### 3. Environment Configuration
-```bash
-cp .env.example .env
-# Edit .env with your Oracle DB, Cloudinary, and JWT secrets
-```
+  
+Client Portal: http://localhost:5000/login
 
-### 4. Run the Backend (FastAPI)
-```bash
-uvicorn backend.server:app --host 0.0.0.0 --port 8000 --reload
-# Interactive API Docs: http://localhost:8000/docs
-```
+  
+Admin Portal: http://localhost:5000/admin/login
 
-### 5. Run the Frontend (Flask)
-```bash
-python frontend/app.py
-# Web Application UI: http://localhost:5000
-```
-
----
-
-## 🧪 Running Automated Tests
-
-```bash
-# Run all backend unit & integration tests
-pytest backend/tests/ -v
-
-# Run frontend route & template tests
-pytest frontend/tests/ -v
-```
-
----
-
-## 🔀 Git Branching & Manual Merge Instructions
-
-To merge completed feature branches into `main` sequentially without conflicts:
-
-```bash
-# 1. Update main branch
-git checkout main
-git pull origin main
-
-# 2. Merge Phase 6 (Task Management)
-git merge feature/task-management -m "Merge branch 'feature/task-management' into main"
-git push origin main
-
-# 3. Merge Phase 7 (Admin Dashboard)
-git merge feature/admin-dashboard -m "Merge branch 'feature/admin-dashboard' into main"
-git push origin main
-
-# 4. Merge Phase 8 (Documents & Reports)
-git merge feature/documents-reports -m "Merge branch 'feature/documents-reports' into main"
-git push origin main
+  
+API Docs: http://localhost:8000/docs
 
 # 5. Merge Phase 9 (Testing & Deployment)
 git merge feature/testing-deployment -m "Merge branch 'feature/testing-deployment' into main"
@@ -143,5 +100,4 @@ git push origin main
 
 ---
 
-## 🛡️ License & Credits
-Developed for Enterprise Customer Onboarding Systems. Powered by FastAPI, Oracle Database, and DaisyUI.
+
