@@ -12,8 +12,8 @@ router = APIRouter(prefix="/api/reports", tags=["Executive Reports & Notificatio
 class NotificationPayload(BaseModel):
     recipient_email: str
     report_title: str
-    project_name: Optional[str] = "All Projects"
-    message: Optional[str] = None
+    project_name: str = "All Projects"
+    message: str = None
 
 
 @router.get("/summary", response_model=Dict[str, Any])

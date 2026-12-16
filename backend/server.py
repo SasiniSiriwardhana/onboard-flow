@@ -192,6 +192,60 @@ def create_onboarding_project(payload: ProjectCreate):
     return new_project
 
 
+@app.get("/api/projects", tags=["Projects"])
+def list_db_projects(db: Session = Depends(get_db)):
+    """List all projects from the database with client names."""
+    from backend.models.project import Project
+    from backend.models.client import Client
+
+    rows = (
+        db.query(Project, Client)
+        .outerjoin(Client, Project.client_id == Client.id)
+        .order_by(Project.id.asc())
+        .all()
+    )
+    result = []
+    for proj, client in rows:
+        result.append({
+            "id": proj.id,
+            "client_id": proj.client_id,
+            "title": proj.name,
+            "name": proj.name,
+            "customer_name": client.company_name if client else f"Client #{proj.client_id}",
+            "description": proj.description or "",
+            "status": proj.status,
+            "progress": proj.progress,
+            "target_go_live": "2026-12-30",
+            "created_at": proj.created_at.isoformat() if proj.created_at else None,
+        })
+    return result
+
+
+@app.post("/api/projects", status_code=status.HTTP_201_CREATED, tags=["Projects"])
+def create_db_project(payload: Dict[str, Any], db: Session = Depends(get_db)):
+    """Create a new project in the database."""
+    from backend.models.project import Project
+
+    proj = Project(
+        client_id=payload.get("client_id") or 1,
+        name=payload.get("title") or payload.get("name") or "New Onboarding Project",
+        description=payload.get("description") or "",
+        status=payload.get("status") or "In Progress",
+        progress=int(payload.get("progress") or 0),
+    )
+    db.add(proj)
+    db.commit()
+    db.refresh(proj)
+    return {
+        "id": proj.id,
+        "client_id": proj.client_id,
+        "title": proj.name,
+        "name": proj.name,
+        "status": proj.status,
+        "progress": proj.progress,
+    }
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(
