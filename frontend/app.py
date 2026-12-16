@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from flask import Flask, render_template, redirect, url_for, request
+from flask import Flask, render_template, redirect, url_for, request, session
 from dotenv import load_dotenv
 
 # Base paths and environment setup
@@ -24,9 +24,13 @@ DEBUG = os.getenv("DEBUG", "True").lower() in ("true", "1", "t")
 @app.context_processor
 def inject_globals():
     """Inject global template variables."""
+    current_user = session.get("user")
     return {
         "app_name": "OnboardFlow",
         "backend_url": BACKEND_URL,
+        "current_user": current_user,
+        "is_admin": bool(current_user and current_user.get("role") == "admin"),
+        "is_client": bool(current_user and current_user.get("role") == "client"),
     }
 
 
@@ -38,8 +42,26 @@ def index():
 
 @app.route("/login")
 def login_page():
-    """Render User Login Page."""
+    """Render Client Login Page."""
+    if session.get("user"):
+        return redirect(url_for("dashboard"))
     return render_template("auth/login.html")
+
+
+@app.route("/admin/login")
+def admin_login_page():
+    """Render Dedicated Admin Login Page."""
+    if session.get("user", {}).get("role") == "admin":
+        return redirect(url_for("dashboard"))
+    session.clear()
+    return render_template("auth/admin_login.html")
+
+
+@app.route("/logout")
+def logout():
+    """Clear session and redirect to login."""
+    session.clear()
+    return redirect(url_for("login_page"))
 
 
 @app.route("/auth/login", methods=["POST"])
@@ -79,6 +101,8 @@ def auth_login():
         data = backend_resp.json()
         token = data.get("access_token")
         user = data.get("user", {})
+        session["access_token"] = token
+        session["user"] = user
         trigger_data = json.dumps({"loginSuccess": {"token": token, "user": user}})
 
         response = app.response_class(
@@ -226,12 +250,19 @@ def validate_email_endpoint():
 @app.route("/dashboard")
 def dashboard():
     """Render Protected Customer Onboarding Dashboard."""
+    if not session.get("user"):
+        return redirect(url_for("login_page"))
     return render_template("dashboard.html")
 
 
 @app.route("/onboarding")
 def onboarding_page():
-    """Render Client Onboarding Registration Form (Phase 5)."""
+    """Render Client Onboarding Registration Form (Admin only)."""
+    user = session.get("user")
+    if not user:
+        return redirect(url_for("login_page"))
+    if user.get("role") != "admin":
+        return redirect(url_for("dashboard"))
     return render_template("onboarding/form.html")
 
 
@@ -468,7 +499,14 @@ def tasks_data_endpoint():
     try:
         resp = requests.get(f"{BACKEND_URL}/api/tasks", timeout=3.0)
         if resp.status_code == 200:
-            return jsonify(resp.json())
+            tasks = resp.json()
+            user = session.get("user") or {}
+            if user.get("role") == "client":
+                cid = user.get("client_id")
+                if not cid:
+                    return jsonify([])
+                tasks = [t for t in tasks if t.get("project_id") == cid]
+            return jsonify(tasks)
     except Exception:
         pass
 
