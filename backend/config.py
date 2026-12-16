@@ -58,9 +58,11 @@ class Settings:
     @property
     def sqlalchemy_database_url(self) -> str:
         """
-        Construct SQLAlchemy Oracle URL using python-oracledb.
-        Format: oracle+oracledb://username:password@host:port/?service_name=service_name
+        Return explicit DATABASE_URL if set, otherwise construct SQLAlchemy Oracle URL.
         """
+        explicit_url = os.getenv("DATABASE_URL")
+        if explicit_url:
+            return explicit_url
         return (
             f"oracle+oracledb://{self.ORACLE_USER}:{self.ORACLE_PASSWORD}"
             f"@{self.ORACLE_HOST}:{self.ORACLE_PORT}/?service_name={self.ORACLE_SERVICE_NAME}"

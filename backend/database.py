@@ -16,14 +16,21 @@ DATABASE_URL = settings.sqlalchemy_database_url
 # Create SQLAlchemy Engine
 # Note: python-oracledb runs in Thin mode by default (pure Python, no Oracle Client binaries needed).
 try:
-    engine = create_engine(
-        DATABASE_URL,
-        pool_size=settings.DB_POOL_SIZE,
-        max_overflow=settings.DB_MAX_OVERFLOW,
-        pool_timeout=settings.DB_POOL_TIMEOUT,
-        pool_pre_ping=True,  # Proactively test connection before usage
-        echo=settings.DEBUG,
-    )
+    if DATABASE_URL.startswith("sqlite"):
+        engine = create_engine(
+            DATABASE_URL,
+            connect_args={"check_same_thread": False},
+            echo=settings.DEBUG,
+        )
+    else:
+        engine = create_engine(
+            DATABASE_URL,
+            pool_size=settings.DB_POOL_SIZE,
+            max_overflow=settings.DB_MAX_OVERFLOW,
+            pool_timeout=settings.DB_POOL_TIMEOUT,
+            pool_pre_ping=True,  # Proactively test connection before usage
+            echo=settings.DEBUG,
+        )
 except Exception as e:
     logger.error(f"Failed to initialize database engine: {e}")
     engine = None
@@ -70,18 +77,18 @@ def check_db_connection() -> Dict[str, Any]:
     start_time = time.time()
     try:
         with engine.connect() as connection:
-            # Query standard Oracle dual table
-            result = connection.execute(text("SELECT 1 FROM DUAL"))
+            query = "SELECT 1" if DATABASE_URL.startswith("sqlite") else "SELECT 1 FROM DUAL"
+            result = connection.execute(text(query))
             row = result.fetchone()
             latency_ms = round((time.time() - start_time) * 1000, 2)
             if row and row[0] == 1:
                 return {
                     "status": "connected",
-                    "driver": "python-oracledb (Thin Mode)",
-                    "host": settings.ORACLE_HOST,
-                    "port": settings.ORACLE_PORT,
-                    "service_name": settings.ORACLE_SERVICE_NAME,
-                    "user": settings.ORACLE_USER,
+                    "driver": "sqlite3" if DATABASE_URL.startswith("sqlite") else "python-oracledb (Thin Mode)",
+                    "host": "local" if DATABASE_URL.startswith("sqlite") else settings.ORACLE_HOST,
+                    "port": 0 if DATABASE_URL.startswith("sqlite") else settings.ORACLE_PORT,
+                    "service_name": "sqlite" if DATABASE_URL.startswith("sqlite") else settings.ORACLE_SERVICE_NAME,
+                    "user": "local" if DATABASE_URL.startswith("sqlite") else settings.ORACLE_USER,
                     "latency_ms": latency_ms,
                 }
     except SQLAlchemyError as err:
